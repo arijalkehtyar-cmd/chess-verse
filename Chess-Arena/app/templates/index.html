@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<div class="hero-copy">
+<p class="eyebrow">{{ t('ساحة الشطرنج','THE CHESS CLUB') }}</p>
+<h1>{{ t('مكانك على الرقعة','Take your seat.') }}</h1>
+<p class="lede">{{ t('العب الشطرنج مع صديق، تحدَّ الحاسوب، أو نافس لاعبين عبر الإنترنت.','Play a friend, challenge the computer, or compete against players online.') }}</p>
+<a class="primary button" href="/play/computer">{{ t('تحدَّ الحاسوب','Challenge the computer') }} <span aria-hidden="true">↗</span></a>
+</div>
+<figure class="hero-art"><img src="/static/icons/hero-board.svg" alt="{{ t('رقعة شطرنج مزخرفة بقطع ذهبية','Decorative chessboard with gold pieces') }}"></figure>
+</section>
+<section class="modes" aria-label="{{ t('أنماط اللعب','Game modes') }}">
+<a class="card" href="/play/local"><span class="mode-icon">♙</span><div><h2>{{ t('لعب محلي','Local game') }}</h2><p>{{ t('لاعبان على الجهاز نفسه','Two players on one device') }}</p></div><span aria-hidden="true">↗</span></a>
+<a class="card" href="/play/computer"><span class="mode-icon">♞</span><div><h2>{{ t('ضد الحاسوب','Computer') }}</h2><p>{{ t('خمسة مستويات ومحركان','Five levels and two engines') }}</p></div><span aria-hidden="true">↗</span></a>
+<a class="card" href="/play/online"><span class="mode-icon">♜</span><div><h2>{{ t('عبر الإنترنت','Online play') }}</h2><p>{{ t('مطابقة تلقائية وغرف خاصة','Matchmaking and private rooms') }}</p></div><span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}

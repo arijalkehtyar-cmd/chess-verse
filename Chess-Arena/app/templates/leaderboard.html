@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}<section class="panel"><h1>{{ t('ترتيب اللاعبين','Leaderboard') }}</h1>
+<table><thead><tr><th>{{ t('المركز','Rank') }}</th><th>{{ t('اللاعب','Player') }}</th><th>{{ t('التصنيف','Rating') }}</th></tr></thead>
+<tbody>{% for user in users %}<tr><td>{{ loop.index }}</td><td>{{ user.name }}</td><td>{{ user.rating }}</td></tr>{% else %}<tr><td colspan="3">{{ t('لا يوجد لاعبون بعد','No players yet') }}</td></tr>{% endfor %}</tbody></table>
+</section>{% endblock %}

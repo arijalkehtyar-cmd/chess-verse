@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<section class="panel"><h1>{{ t('إدارة المنصة','Administration') }}</h1>
+<dl><dt>{{ t('المستخدمون','Users') }}</dt><dd>{{ users }}</dd><dt>{{ t('المباريات','Games') }}</dt><dd>{{ games }}</dd><dt>{{ t('السجلات المنتهية','Closed records') }}</dt><dd>{{ finished }}</dd></dl>
+</section>{% endblock %}

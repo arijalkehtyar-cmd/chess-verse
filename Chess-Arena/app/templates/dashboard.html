@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}<section class="panel">
+<h1>{{ current_user.name }}</h1>
+<p>{{ t('التصنيف','Rating') }} <strong>{{ current_user.rating }}</strong> · {{ t('الأعلى','Peak') }} <strong>{{ current_user.peak }}</strong></p>
+<p>{{ t('فوز','Wins') }} <strong>{{ wins }}</strong> · {{ t('خسارة','Losses') }} <strong>{{ losses }}</strong> · {{ t('تعادل','Draws') }} <strong>{{ draws }}</strong> · {{ t('نسبة الفوز','Win rate') }} <strong>{{ rate }}%</strong></p>
+{% if current_user.role == 'admin' %}<a href="/admin">{{ t('الإدارة','Administration') }}</a>{% endif %}
+<h2>{{ t('المباريات عبر الإنترنت','Online games') }}</h2>
+<ul>{% for game in games %}<li><a href="/play/online?game={{ game.id }}">{{ game.id }} · {{ game.result or t('جارية','In progress') }}</a></li>{% else %}<li>{{ t('لا توجد مباريات بعد','No games yet') }}</li>{% endfor %}</ul>
+</section>{% endblock %}

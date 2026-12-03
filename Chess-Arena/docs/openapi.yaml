@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: Chess Arena REST API
+  version: 1.0.0
+  description: Browser session cookies authenticate account operations. Include X-CSRFToken on POST.
+servers:
+  - url: /api/v1
+paths:
+  /account:
+    get:
+      summary: Read the signed-in account
+      responses:
+        '200': {description: Account ID, username, rating, peak and role}
+        '403': {description: Sign-in required}
+  /leaderboard:
+    get:
+      summary: Read up to 25 rated standings ordered by rating
+      parameters: [{$ref: '#/components/parameters/Page'}]
+      responses:
+        '200': {description: Page number and players}
+  /games:
+    get:
+      summary: List online games associated with the signed-in account
+      parameters: [{$ref: '#/components/parameters/Page'}]
+      responses:
+        '200': {description: Page number and game summaries}
+        '403': {description: Sign-in required}
+    post:
+      summary: Create a game, create a private room or enter matchmaking
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {enum: [local, computer, online]}
+                seconds: {type: integer, minimum: 0, maximum: 7200}
+                increment: {type: integer, minimum: 0, maximum: 120}
+                engine: {enum: [educational, stockfish]}
+                level: {type: integer, minimum: 1, maximum: 5}
+                human: {enum: [w, b, random]}
+                rated: {type: boolean}
+                queue: {type: boolean}
+      responses:
+        '200': {description: Existing or matched room state}
+        '201': {description: Created game state}
+  /games/{code}:
+    parameters: [{$ref: '#/components/parameters/Code'}]
+    get:
+      summary: Read a game or a previous position
+      parameters:
+        - {name: ply, in: query, schema: {type: integer, minimum: 0}}
+      responses:
+        '200': {description: Game state with FEN, legal moves, clocks and version}
+        '404': {description: Game unavailable to this session}
+  /games/{code}/join:
+    parameters: [{$ref: '#/components/parameters/Code'}, {$ref: '#/components/parameters/CSRF'}]
+    post:
+      summary: Join an online room by code
+      responses:
+        '200': {description: Game state}
+        '409': {description: Room unavailable}
+  /games/{code}/move:
+    parameters: [{$ref: '#/components/parameters/Code'}, {$ref: '#/components/parameters/CSRF'}]
+    post:
+      summary: Apply a legal UCI move at the given server version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uci, version]
+              properties:
+                uci: {type: string}
+                version: {type: integer}
+      responses:
+        '200': {description: Updated game state}
+        '400': {description: Illegal move or invalid input}
+        '403': {description: Wrong turn}
+        '409': {description: Stale version or inactive game}
+  /games/{code}/engine:
+    parameters: [{$ref: '#/components/parameters/Code'}, {$ref: '#/components/parameters/CSRF'}]
+    post:
+      summary: Calculate a hint or move in computer mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hint: {type: boolean}
+      responses:
+        '200': {description: Hint in UCI or new game state}
+        '503': {description: Engine slots busy}
+  /games/{code}/action:
+    parameters: [{$ref: '#/components/parameters/Code'}, {$ref: '#/components/parameters/CSRF'}]
+    post:
+      summary: Apply an available non-move action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: {enum: [claim, resign, offer_draw, accept_draw, decline_draw, cancel, rematch, undo]}
+      responses:
+        '200': {description: Updated game state}
+        '400': {description: Action unavailable}
+  /games/{code}/pgn:
+    parameters: [{$ref: '#/components/parameters/Code'}]
+    get:
+      summary: Download a game as PGN
+      responses:
+        '200':
+          description: PGN file
+          content:
+            application/x-chess-pgn:
+              schema: {type: string}
+  /games/{code}/analysis:
+    parameters: [{$ref: '#/components/parameters/Code'}]
+    get:
+      summary: Evaluate positions in a finished game
+      responses:
+        '200': {description: SAN and White advantage in pawns per ply}
+        '409': {description: Game analysis requires a result}
+  /games/import:
+    post:
+      summary: Import the first standard-chess game in a PGN document
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pgn]
+              properties:
+                pgn: {type: string, maxLength: 30000}
+      responses:
+        '201': {description: Imported local game state}
+components:
+  parameters:
+    Code: {name: code, in: path, required: true, schema: {type: string}}
+    CSRF: {name: X-CSRFToken, in: header, required: true, schema: {type: string}}
+    Page: {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 10000}}

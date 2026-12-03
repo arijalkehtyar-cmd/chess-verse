@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section id="arena" data-mode="{{ mode }}" data-user="{{ current_user.id if current_user.is_authenticated else '' }}">
+<h1>{{ {'local':t('لعب محلي','Local game'), 'computer':t('ضد الحاسوب','Computer'), 'online':t('عبر الإنترنت','Online play')}[mode] }}</h1>
+<div class="play-layout">
+<div class="board-column">
+<div class="clock-row" dir="ltr"><span id="black-clock">♚ —</span><span id="white-clock">♔ —</span></div>
+<div id="board" class="board" dir="ltr" data-theme="gold" aria-label="{{ t('رقعة الشطرنج','Chessboard') }}"></div>
+<p id="status" role="status"></p><p id="captured" dir="ltr"></p>
+</div>
+<div class="panel game-panel">
+<form id="setup" class="stack">
+<label>{{ t('الوقت','Time control') }}
+<select name="time"><option value="0+0">{{ t('بلا مؤقت','Unlimited') }}</option>
+{% for preset in ['1+0','2+1','3+0','5+0','5+3','10+0','15+10','30+0'] %}<option>{{ preset }}</option>{% endfor %}
+<option value="custom">{{ t('مخصص','Custom') }}</option></select></label>
+<div id="custom" hidden><label>{{ t('الدقائق','Minutes') }}<input name="minutes" type="number" min="1" max="120" value="10"></label><label>{{ t('الزيادة بالثواني','Increment in seconds') }}<input name="bonus" type="number" min="0" max="120" value="0"></label></div>
+{% if mode == 'computer' %}
+<label>{{ t('لونك','Your color') }}<select name="human"><option value="w">{{ t('أبيض','White') }}</option><option value="b">{{ t('أسود','Black') }}</option><option value="random">{{ t('عشوائي','Random') }}</option></select></label>
+<label>{{ t('المحرك','Engine') }}<select name="engine"><option value="educational">{{ t('تعليمي','Educational') }}</option><option value="stockfish">Stockfish</option></select></label>
+<label>{{ t('الصعوبة','Difficulty') }}<select name="level">{% for ar,en in [('مبتدئ','Beginner'),('سهل','Easy'),('متوسط','Intermediate'),('متقدم','Advanced'),('خبير','Expert')] %}<option value="{{ loop.index }}" {% if loop.index == 3 %}selected{% endif %}>{{ t(ar,en) }}</option>{% endfor %}</select></label>
+{% elif mode == 'online' %}
+<label class="inline"><input name="rated" type="checkbox">{{ t('مباراة مصنفة','Rated game') }}</label>
+<button class="primary" type="submit" value="queue">{{ t('البحث عن منافس','Find opponent') }}</button>
+{% endif %}
+<button class="{{ '' if mode == 'online' else 'primary' }}" type="submit" value="create">{{ t('إنشاء غرفة خاصة','Create private room') if mode == 'online' else t('مباراة جديدة','New game') }}</button>
+</form>
+{% if mode == 'online' %}
+<form id="join" class="join"><input name="code" required maxlength="24" aria-label="{{ t('رمز الغرفة','Room code') }}" placeholder="{{ t('رمز الغرفة','Room code') }}"><button>{{ t('انضمام','Join') }}</button></form>
+<div id="invite" hidden><input readonly id="invite-url" aria-label="{{ t('رابط الدعوة','Invitation link') }}"><button id="copy-invite">{{ t('نسخ','Copy') }}</button></div>
+{% endif %}
+<div class="tools">
+<button id="flip">{{ t('قلب الرقعة','Flip board') }}</button>
+<label class="sr-only" for="theme">{{ t('لون الرقعة','Board theme') }}</label>
+<select id="theme"><option value="gold">{{ t('ذهبي','Gold') }}</option><option value="wood">{{ t('خشبي','Wood') }}</option><option value="emerald">{{ t('زمردي','Emerald') }}</option><option value="neon">{{ t('نيون','Neon') }}</option></select>
+{% if mode == 'local' %}<label class="inline"><input type="checkbox" id="auto-flip">{{ t('قلب تلقائي','Auto flip') }}</label>{% endif %}
+{% if mode == 'computer' %}<button data-action="undo" disabled>{{ t('تراجع','Undo') }}</button><button id="hint" disabled>{{ t('تلميح','Hint') }}</button>{% endif %}
+<button data-action="claim" hidden>{{ t('المطالبة بالتعادل','Claim draw') }}</button>
+{% if mode == 'online' %}{% for action,ar,en in [('resign','استسلام','Resign'),('offer_draw','عرض التعادل','Offer draw'),('accept_draw','قبول التعادل','Accept draw'),('decline_draw','رفض التعادل','Decline draw'),('rematch','إعادة المباراة','Rematch'),('cancel','إلغاء الانتظار','Cancel waiting')] %}
+<button data-action="{{ action }}" hidden>{{ t(ar,en) }}</button>{% endfor %}{% endif %}
+</div>
+<button id="analyze" hidden>{{ t('تقييم الوضعيات','Evaluate positions') }}</button><output id="analysis" hidden></output>
+<h2>{{ t('سجل الحركات','Move history') }}</h2><ol id="moves" dir="ltr"></ol>
+<div class="tools"><button id="live" disabled>{{ t('آخر وضعية','Latest position') }}</button><a id="export" hidden>{{ t('تنزيل PGN','Download PGN') }}</a></div>
+{% if mode == 'local' %}<details><summary>{{ t('استيراد PGN','Import PGN') }}</summary><form id="import" class="stack"><textarea name="pgn" required aria-label="PGN" maxlength="30000"></textarea><button>{{ t('استيراد','Import') }}</button></form></details>{% endif %}
+</div></div>
+<dialog id="promotion"><form method="dialog"><h2>{{ t('ترقية البيدق','Pawn promotion') }}</h2><div class="tools"><button value="q">♕</button><button value="r">♖</button><button value="b">♗</button><button value="n">♘</button></div></form></dialog>
+</section>
+{% if mode == 'online' %}<script src="/static/vendor/socket.io.min.js" defer></script>{% endif %}
+<script src="/static/js/arena.js" defer></script>
+{% endblock %}

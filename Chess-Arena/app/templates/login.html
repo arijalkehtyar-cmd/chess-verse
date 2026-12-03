@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+<h1>{{ t('إنشاء حساب','Create account') if register else t('تسجيل الدخول','Sign in') }}</h1>
+{% if error %}<p role="alert">{{ t('تعذر التحقق من البيانات. تأكد من صحة المدخلات وتوفر اسم المستخدم.','Check your credentials and username availability.') }}</p>{% endif %}
+<form method="post" class="stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>{{ t('اسم المستخدم','Username') }}<input required name="name" autocomplete="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}"></label>
+<label>{{ t('كلمة المرور','Password') }}<input required name="password" type="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" maxlength="128" {% if register %}minlength="12"{% endif %}></label>
+<button class="primary">{{ t('إنشاء حساب','Register') if register else t('دخول','Sign in') }}</button>
+</form>
+<p><a href="{{ ('/login' if register else '/register') ~ ('?room=' ~ room if room else '') }}">{{ t('تسجيل الدخول','Sign in') if register else t('إنشاء حساب','Create account') }}</a></p>
+</section>
+{% endblock %}
